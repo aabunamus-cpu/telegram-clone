@@ -112,7 +112,8 @@ export function MessageBubble({
                 {message.file.name}
               </Txt>
               <Txt size={12} color={theme.colors.textSecondary}>
-                {message.file.size} · PDF
+                {message.file.size} ·{' '}
+                {message.file.name.split('.').pop()?.toUpperCase() ?? message.file.kind.toUpperCase()}
               </Txt>
             </View>
             <Icon name="download-outline" size={20} color={theme.colors.textSecondary} />

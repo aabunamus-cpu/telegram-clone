@@ -63,10 +63,11 @@ export default function VerificationScreen() {
                 <View
                   key={index}
                   style={{
-                    width: 50,
+                    flex: 1,
+                    maxWidth: 50,
                     height: 56,
                     borderRadius: 12,
-                    marginRight: 8,
+                    marginRight: index === 4 ? 0 : 7,
                     backgroundColor: theme.colors.surface,
                     borderWidth: 1.5,
                     borderColor: error

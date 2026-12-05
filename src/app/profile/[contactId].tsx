@@ -117,7 +117,11 @@ export default function ContactProfileScreen() {
           {action('videocam-outline', 'Video', () =>
             Alert.alert('Video call', 'Video calls are disabled in this demo.'),
           )}
-          {action('notifications-outline', 'Mute', () => toggleNotifications(contactId))}
+          {action(
+            notifications ? 'notifications-off-outline' : 'notifications-outline',
+            notifications ? 'Mute' : 'Unmute',
+            () => toggleNotifications(contactId),
+          )}
         </View>
 
         <View style={{ marginTop: 22 }}>

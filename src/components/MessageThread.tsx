@@ -84,7 +84,7 @@ export function MessageThread({
                   {
                     backgroundColor: theme.isDark
                       ? 'rgba(255,255,255,0.13)'
-                      : 'rgba(20,40,55,0.18)',
+                      : 'rgba(20,40,55,0.6)',
                   },
                 ]}
               >

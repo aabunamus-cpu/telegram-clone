@@ -84,14 +84,17 @@ export default function NewGroupDetailsScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={{ alignItems: 'center', paddingTop: 22 }}>
-            <Pressable onPress={() => undefined} style={{ alignItems: 'center' }}>
+            <Pressable
+              onPress={() => setPhoto(photo ? undefined : PHOTO_CHOICES[0].photo)}
+              style={{ alignItems: 'center' }}
+            >
               {photo ? (
                 <Image source={photo} style={{ width: 96, height: 96, borderRadius: 48 }} />
               ) : (
                 <Avatar name={name || 'New Group'} color="#8774E1" icon="people" size={96} />
               )}
               <Txt size={13} color={theme.colors.accent} style={{ marginTop: 8 }}>
-                Set photo
+                {photo ? 'Remove photo' : 'Set photo'}
               </Txt>
             </Pressable>
           </View>
@@ -222,7 +225,7 @@ export default function NewGroupDetailsScreen() {
           </View>
 
           <Pressable
-            onPress={() => router.push('/new-group/members')}
+            onPress={() => router.back()}
             android_ripple={{ color: theme.colors.surfacePressed }}
             style={({ pressed }) => [
               {

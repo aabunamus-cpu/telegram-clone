@@ -88,8 +88,18 @@ Key pieces produced by the agent:
 - Channel screens said "1 subscribers"; pluralisation was fixed with a `subscriberLabel()` helper.
 - The first group-creation draft left stale screens under the new chat; the flow now dismisses to the
   chat list before opening the created group, so the back button behaves correctly.
-- The app was smoke-tested in the web build: sign-in, sending a message (tick changes to read),
-  opening the media viewer, live search, and creating both a group and a channel produced no console errors.
+- The Contacts screen's search box was a shortcut to Global Search; it now filters the A–Z list in
+  place, while the header search icon still opens Global Search.
+- New Group Details had a "Set photo" control that did nothing and an "Add more members" row that
+  pushed the same screen again; the photo toggle now works and the row goes back.
+- Group Info always said "Mute" while the Notifications row could say the group was muted; the action
+  now switches between Mute and Unmute and updates the row above it.
+- Attachment bubbles hard-coded "PDF" in their size line; the label now uses the real file extension.
+- In light mode the date pill used white text on an 18%-opaque background (very low contrast); the
+  background opacity was raised to keep the label readable.
+- The app was smoke-tested in the web build: sign-in (correct and incorrect code), chat list,
+  live search, private/group sending with read ticks, media viewer, contact search, group and channel
+  creation, new-group info, Night Mode, appearance reset and sign-out all work with no console errors.
 
 ## 5. How to reuse this prompt
 

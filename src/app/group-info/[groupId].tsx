@@ -89,17 +89,21 @@ export default function GroupInfoScreen() {
 
         <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 18 }}>
           {[
-            { icon: 'chatbubble-ellipses-outline' as const, label: 'Message', primary: true },
-            { icon: 'notifications-outline' as const, label: 'Mute' },
-            { icon: 'images-outline' as const, label: 'Media' },
-            { icon: 'person-add-outline' as const, label: 'Add' },
+            { key: 'message', icon: 'chatbubble-ellipses-outline' as const, label: 'Message', primary: true },
+            {
+              key: 'notify',
+              icon: notifications ? ('notifications-off-outline' as const) : ('notifications-outline' as const),
+              label: notifications ? 'Mute' : 'Unmute',
+            },
+            { key: 'media', icon: 'images-outline' as const, label: 'Media' },
+            { key: 'add', icon: 'person-add-outline' as const, label: 'Add' },
           ].map((action) => (
             <Pressable
-              key={action.label}
+              key={action.key}
               onPress={() => {
-                if (action.label === 'Message') router.push(`/group/${groupId}`);
-                else if (action.label === 'Media') router.push(`/media/${groupId}`);
-                else if (action.label === 'Mute') toggleNotifications(groupId);
+                if (action.key === 'message') router.push(`/group/${groupId}`);
+                else if (action.key === 'media') router.push(`/media/${groupId}`);
+                else if (action.key === 'notify') toggleNotifications(groupId);
                 else Alert.alert('Add members', 'Member management is read-only in this demo.');
               }}
               style={{ alignItems: 'center', width: 76 }}

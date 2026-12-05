@@ -117,9 +117,11 @@ npm run lint        # expo lint
 npx expo export --platform web   # production web build, outputs dist/
 ```
 
-All three pass. The app was also smoke-tested in the web build:
-sign-in (including a wrong code), chat list, private chat send/receive ticks, media viewer, global search,
-drawer + dark mode, group creation and channel creation all work with no console errors.
+All three pass. The app was also smoke-tested end-to-end in the web build:
+sign-in (including a wrong code and editing the number), chat list states, contacts search,
+private and group sending with read ticks, media viewer, global search grouping, drawer + Night Mode,
+group creation with member selection, new-group info (admin badge + mute toggle), channel creation
+with a custom description shown in Channel Info → About, appearance reset, and sign-out confirmation.
 
 ## Known limitations
 
