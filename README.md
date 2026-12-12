@@ -41,7 +41,7 @@ All **20 required screens** are connected and navigable:
 | 5 | Global Search | `/search` | Live search across chat titles and message text |
 | 6 | Contacts | `/contacts` | A–Z sections, live filter, open a chat |
 | 7 | New Message | `/new-message` | Contact picker + entry points for group/channel creation |
-| 8 | Private Chat | `/chat/[chatId]` | Typing indicator, timestamps, read ticks, sending, attachments |
+| 8 | Private Chat | `/chat/[chatId]` | Timestamps, read ticks, sending, emoji and device attachments |
 | 9 | Contact Profile | `/profile/[contactId]` | Avatar, username, phone, notifications, shared media |
 | 10 | Shared Media | `/media/[chatId]` | Media / Files / Links tabs, photo grid |
 | 11 | Media Viewer | `/viewer/[chatId]` | Full-screen viewer, arrows and swipe gestures, captions |
@@ -63,6 +63,8 @@ All **20 required screens** are connected and navigable:
 - **Live search** — type in Global Search; results update on every keystroke.
 - **Send messages** — open any private or group chat, type and tap the blue send button.
   Outgoing messages get a single tick and turn into a double blue tick after ~1 second.
+- **Device photos** — open My Profile, Group Info or Channel Info and tap the camera badge to choose
+  an image from the device. New groups and channels also include a **Device** photo option.
 - **Theme / accent / text size** — Chat Appearance updates the whole app instantly.
   The preview bubbles and header colours change with the chosen accent.
 - **Create a group** — New Message → New Group → pick members → Next → name/photo → Create.
@@ -126,8 +128,9 @@ with a custom description shown in Channel Info → About, appearance reset, and
 ## Known limitations
 
 - No backend, authentication or networking — the "verification code" is fixed at `12345`.
-- Calls, voice messages, real file downloads and push notifications are out of scope;
+- Calls, push notifications and real server uploads/downloads are out of scope;
   those buttons show explanatory alerts.
+- Selected device files are kept in the current app session. A reload clears local in-memory changes.
 - Data and appearance changes live in memory for the current session and reset on reload.
 - The sample photos and logo are generated locally for this coursework; no Telegram assets are redistributed.
 
@@ -135,6 +138,21 @@ with a custom description shown in Channel Info → About, appearance reset, and
 
 The project was built with an AI coding agent. The original prompt, representative output, and the
 review/revision cycle are documented in [`docs/AI-PROMPT.md`](docs/AI-PROMPT.md).
+
+## Course submission checklist
+
+- [x] All 20 routes are implemented and connected through Expo Router.
+- [x] Sign-in uses the fixed demo code `12345`.
+- [x] Chat list includes pinned, unread and muted conversations.
+- [x] Global search filters local chats, people, groups, channels and messages.
+- [x] Private and group chats support local sending, emoji and device attachments.
+- [x] Shared media includes Media, Files and Links; thumbnails open the full-size viewer.
+- [x] Group and channel creation carry the entered name, description and photo into their screens.
+- [x] Device photos can be selected for the current profile, groups and channels.
+- [x] Settings expose live light/dark, accent and text-size controls.
+- [x] `README.md`, `docs/AI-PROMPT.md` and `docs/VIDEO-SCRIPT.md` are included.
+- [ ] Record and upload the narrated walkthrough to YouTube.
+- [ ] Publish the GitHub repository and verify both submission links are accessible.
 
 ## Video walkthrough
 
@@ -144,3 +162,4 @@ Record it with Expo Go on a phone (or the web build) and narrate the listed scre
 ## License
 
 MIT — see [LICENSE](LICENSE).
+# telegram-clone
