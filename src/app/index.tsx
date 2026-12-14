@@ -13,7 +13,7 @@ export default function WelcomeScreen() {
 
   return (
     <Screen>
-      <View style={{ flex: 1, paddingHorizontal: 28 }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 28 }}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <TelegramLogo size={122} />
           <Txt size={30} weight="700" style={{ marginTop: 26 }}>
@@ -24,7 +24,7 @@ export default function WelcomeScreen() {
             color={theme.colors.textSecondary}
             style={{ marginTop: 10, textAlign: 'center', lineHeight: 23, maxWidth: 300 }}
           >
-            Fast and secure messaging. A local React Native prototype recreated from Telegram for Android.
+            Fast and secure messaging.
           </Txt>
         </View>
 

@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -16,7 +15,8 @@ import { Screen } from '@/components/Screen';
 import { Icon, Txt } from '@/components/Txt';
 import { useApp, useTheme } from '@/store/AppStore';
 import type { AttachmentKind } from '@/types';
-import { firstParam } from '@/utils/chat';
+import { firstParam, mediaForChat } from '@/utils/chat';
+import { downloadFile } from '@/utils/files';
 
 type Tab = 'media' | 'files' | 'links';
 
@@ -26,6 +26,7 @@ const FILE_COLORS: Record<AttachmentKind, string> = {
   sheet: '#2E9E5B',
   ppt: '#E07B39',
   img: '#7B5BB5',
+  other: '#657786',
 };
 
 const FILE_ICONS: Record<AttachmentKind, React.ComponentProps<typeof Icon>['name']> = {
@@ -34,6 +35,7 @@ const FILE_ICONS: Record<AttachmentKind, React.ComponentProps<typeof Icon>['name
   sheet: 'grid-outline',
   ppt: 'albums-outline',
   img: 'image-outline',
+  other: 'document-outline',
 };
 
 export default function SharedMediaScreen() {
@@ -43,19 +45,44 @@ export default function SharedMediaScreen() {
   const { width } = useWindowDimensions();
   const params = useLocalSearchParams<{ chatId: string }>();
   const chatId = firstParam(params.chatId);
-  const { state } = useApp();
+  const { state, showToast } = useApp();
   const [tab, setTab] = useState<Tab>('media');
+  const [hoveredRow, setHoveredRow] = useState<string | null>(null);
 
   const contact = state.contacts.find((c) => c.id === chatId);
   const group = state.groups.find((g) => g.id === chatId);
-  const title = contact?.name ?? group?.name ?? 'Conversation';
+  const channel = state.channels.find((c) => c.id === chatId);
+  const title = contact?.name ?? group?.name ?? channel?.name ?? 'Conversation';
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/chats');
+  };
 
-  const gridWidth = Math.min(width, 640);
-  const cell = gridWidth / 3;
+  const photos = mediaForChat(
+    state.media,
+    chatId,
+    state.contacts,
+    state.groups,
+    state.channels,
+    state.messages[chatId],
+  );
+  const files = (state.messages[chatId] ?? [])
+    .filter((message) => !!message.file)
+    .map((message) => ({
+      id: `${chatId}_${message.id}`,
+      name: message.file!.name,
+      size: message.file!.size,
+      date: message.dateLabel ?? message.time,
+      kind: message.file!.kind,
+      uri: message.file!.uri,
+    }));
+
+  const gridWidth = Math.min(width, 720);
+  const cell = (gridWidth - 4) / 3;
 
   const tabs: { key: Tab; label: string; count: number }[] = [
-    { key: 'media', label: 'Media', count: state.media.length },
-    { key: 'files', label: 'Files', count: state.files.length },
+    { key: 'media', label: 'Media', count: photos.length },
+    { key: 'files', label: 'Files', count: files.length },
     { key: 'links', label: 'Links', count: state.links.length },
   ];
 
@@ -65,7 +92,7 @@ export default function SharedMediaScreen() {
         center
         title="Shared Media"
         subtitle={title}
-        left={<IconButton name="arrow-back" onPress={() => router.back()} />}
+        left={<IconButton name="arrow-back" onPress={goBack} />}
       />
 
       <View style={{ flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.divider }}>
@@ -96,40 +123,82 @@ export default function SharedMediaScreen() {
       </View>
 
       {tab === 'media' ? (
-        <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
-          <View
-            style={{
-              width: gridWidth,
-              alignSelf: 'center',
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              padding: 2,
-            }}
-          >
-            {state.media.map((item, index) => (
-              <Pressable
-                key={item.id}
-                onPress={() => router.push(`/viewer/${chatId}?index=${index}`)}
-                style={{ width: cell, height: cell, padding: 1.5 }}
-              >
-                <Image source={item.photo} style={{ width: '100%', height: '100%', borderRadius: 2 }} />
-              </Pressable>
-            ))}
+        photos.length ? (
+          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
+            <View
+              style={{
+                width: gridWidth,
+                alignSelf: 'center',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                padding: 2,
+              }}
+            >
+              {photos.map((item, index) => (
+                <Pressable
+                  key={item.id}
+                  onPress={() => router.push(`/viewer/${chatId}?index=${index}`)}
+                  style={{ width: cell, height: cell, padding: 1.5 }}
+                >
+                  <Image source={item.photo} style={{ width: '100%', height: '100%', borderRadius: 2 }} />
+                </Pressable>
+              ))}
+            </View>
+          </ScrollView>
+        ) : (
+          <View style={styles.empty}>
+            <Icon name="images-outline" size={44} color={theme.colors.textTertiary} />
+            <Txt size={15} weight="500" style={{ marginTop: 10 }}>
+              No media yet
+            </Txt>
+            <Txt size={13} color={theme.colors.textSecondary} style={{ marginTop: 3, textAlign: 'center' }}>
+              Photos and videos shared in this chat will appear here.
+            </Txt>
           </View>
-          <Txt size={12.5} color={theme.colors.textTertiary} style={{ textAlign: 'center', marginTop: 12 }}>
-            Tap a photo to open the media viewer
-          </Txt>
-        </ScrollView>
+        )
       ) : null}
 
       {tab === 'files' ? (
-        <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
-          {state.files.map((file) => (
+        <ScrollView
+          contentContainerStyle={{
+            paddingBottom: insets.bottom + 20,
+            width: '100%',
+            maxWidth: 720,
+            alignSelf: 'center',
+            flexGrow: 1,
+          }}
+        >
+          {files.length === 0 ? (
+            <View style={styles.empty}>
+              <Icon name="document-outline" size={44} color={theme.colors.textTertiary} />
+              <Txt size={15} weight="500" style={{ marginTop: 10 }}>
+                No files yet
+              </Txt>
+              <Txt size={13} color={theme.colors.textSecondary} style={{ marginTop: 3, textAlign: 'center' }}>
+                Files shared in this chat will appear here.
+              </Txt>
+            </View>
+          ) : null}
+
+          {files.map((file) => (
             <Pressable
               key={file.id}
-              onPress={() => Alert.alert(file.name, `${file.size} · ${file.date}\n\nSample file — opening is outside the demo scope.`)}
+              onPress={() => {
+                const ok = downloadFile(file.name, file.kind, file.uri);
+                showToast(
+                  ok
+                    ? `Downloading ${file.name}…`
+                    : `${file.name} can only be downloaded from the web build.`,
+                );
+              }}
               android_ripple={{ color: theme.colors.surfacePressed }}
-              style={({ pressed }) => [styles.fileRow, pressed ? { backgroundColor: theme.colors.surfacePressed } : null]}
+              onHoverIn={() => setHoveredRow(`f_${file.id}`)}
+              onHoverOut={() => setHoveredRow(null)}
+              style={({ pressed }) => [
+                styles.fileRow,
+                hoveredRow === `f_${file.id}` ? { backgroundColor: theme.colors.surfaceHover } : null,
+                pressed ? { backgroundColor: theme.colors.surfacePressed } : null,
+              ]}
             >
               <View style={[styles.fileIcon, { backgroundColor: FILE_COLORS[file.kind] }]}>
                 <Icon name={FILE_ICONS[file.kind]} size={22} color="#FFFFFF" />
@@ -149,13 +218,27 @@ export default function SharedMediaScreen() {
       ) : null}
 
       {tab === 'links' ? (
-        <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
+        <ScrollView
+          contentContainerStyle={{
+            paddingBottom: insets.bottom + 20,
+            width: '100%',
+            maxWidth: 720,
+            alignSelf: 'center',
+            flexGrow: 1,
+          }}
+        >
           {state.links.map((link) => (
             <Pressable
               key={link.id}
-              onPress={() => Alert.alert(link.title, `${link.url}\n\nLink previews are static in this prototype.`)}
+              onPress={() => showToast('Link previews are static in this prototype.')}
               android_ripple={{ color: theme.colors.surfacePressed }}
-              style={({ pressed }) => [styles.linkRow, pressed ? { backgroundColor: theme.colors.surfacePressed } : null]}
+              onHoverIn={() => setHoveredRow(`l_${link.id}`)}
+              onHoverOut={() => setHoveredRow(null)}
+              style={({ pressed }) => [
+                styles.linkRow,
+                hoveredRow === `l_${link.id}` ? { backgroundColor: theme.colors.surfaceHover } : null,
+                pressed ? { backgroundColor: theme.colors.surfacePressed } : null,
+              ]}
             >
               {link.photo ? (
                 <Image source={link.photo} style={styles.linkThumb} />
@@ -206,4 +289,11 @@ const styles = StyleSheet.create({
     minHeight: 70,
   },
   linkThumb: { width: 56, height: 56, borderRadius: 8, backgroundColor: '#00000012' },
+  empty: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 36,
+    paddingBottom: 60,
+  },
 });

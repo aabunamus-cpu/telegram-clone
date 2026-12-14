@@ -7,13 +7,15 @@ import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { Icon, Txt } from '@/components/Txt';
 import { DEMO_CODE } from '@/data/seed';
+import { useIsDesktop } from '@/hooks/useIsDesktop';
 import { useApp, useTheme } from '@/store/AppStore';
 
 export default function VerificationScreen() {
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { state, signIn } = useApp();
+  const isDesktop = useIsDesktop();
+  const { state, signIn, showToast } = useApp();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -43,9 +45,20 @@ export default function VerificationScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Pressable style={{ flex: 1, paddingHorizontal: 20, paddingTop: 8 }} onPress={() => inputRef.current?.focus()}>
+        <Pressable
+          style={{
+            flex: 1,
+            width: '100%',
+            maxWidth: 440,
+            alignSelf: 'center',
+            paddingHorizontal: 20,
+            paddingTop: isDesktop ? 0 : 8,
+            justifyContent: isDesktop ? 'center' : 'flex-start',
+          }}
+          onPress={() => inputRef.current?.focus()}
+        >
           <Txt size={26} weight="600">
-            Enter your code
+            Enter code
           </Txt>
           <Txt size={15} color={theme.colors.textSecondary} style={{ marginTop: 8, lineHeight: 22 }}>
             We sent a code to{' '}
@@ -149,6 +162,7 @@ export default function VerificationScreen() {
                 setCode('');
                 setError('');
                 inputRef.current?.focus();
+                showToast(`A new code was sent to ${state.phone.dialCode} ${state.phone.number} (demo: ${DEMO_CODE}).`);
               }}
               hitSlop={8}
               style={{ marginLeft: 'auto' }}

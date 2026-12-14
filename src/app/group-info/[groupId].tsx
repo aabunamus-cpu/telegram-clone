@@ -1,29 +1,52 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
-import { Alert, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/AppHeader';
 import { Avatar } from '@/components/Avatar';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { IconButton } from '@/components/IconButton';
+import { MenuSheet } from '@/components/MenuSheet';
 import { Screen } from '@/components/Screen';
 import { RowDivider, SettingsRow } from '@/components/SettingsRow';
 import { Icon, Txt } from '@/components/Txt';
+import { useIsDesktop } from '@/hooks/useIsDesktop';
 import { useApp, useTheme } from '@/store/AppStore';
-import { firstParam } from '@/utils/chat';
+import { pickProfileImage } from '@/utils/attachments';
+import { firstParam, mediaForChat } from '@/utils/chat';
 
 export default function GroupInfoScreen() {
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const isDesktop = useIsDesktop();
   const { width } = useWindowDimensions();
   const params = useLocalSearchParams<{ groupId: string }>();
   const groupId = firstParam(params.groupId);
-  const { state, getGroup, getContact, toggleNotifications, leaveGroup } = useApp();
+  const {
+    state,
+    getGroup,
+    getContact,
+    toggleNotifications,
+    leaveGroup,
+    updateGroup,
+    showToast,
+  } = useApp();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
 
   const group = getGroup(groupId);
   const notifications = state.notifications[groupId] ?? true;
+  const media = mediaForChat(
+    state.media,
+    groupId,
+    state.contacts,
+    state.groups,
+    state.channels,
+    state.messages[groupId],
+  );
   const adminCount = group?.members.filter((m) => m.role === 'admin').length ?? 0;
-  const photoSize = Math.min(280, Math.round(width * 0.62));
+  const photoSize = Math.min(122, Math.round(width * 0.34));
 
   if (!group) {
     return (
@@ -36,49 +59,77 @@ export default function GroupInfoScreen() {
     );
   }
 
-  const leave = () => {
-    Alert.alert('Leave group', `Are you sure you want to leave ${group.name}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Leave',
-        style: 'destructive',
-        onPress: () => {
-          leaveGroup(groupId);
-          router.dismissTo('/chats');
-        },
-      },
-    ]);
+  const styles = StyleSheet.create({
+    cameraBadge: {
+      position: 'absolute',
+      right: 0,
+      bottom: 0,
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      borderWidth: 3,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
+
+  const doLeave = () => {
+    setConfirmLeave(false);
+    leaveGroup(groupId);
+    router.dismissTo('/chats');
+  };
+
+  const choosePhoto = async () => {
+    try {
+      const uri = await pickProfileImage();
+      if (uri) {
+        updateGroup(groupId, { photo: { uri } });
+        showToast('Group photo updated');
+      }
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not open the photo picker.');
+    }
   };
 
   return (
     <Screen>
       <AppHeader
+        center
         title="Group Info"
         left={<IconButton name="arrow-back" onPress={() => router.back()} />}
         right={
           <IconButton
             name="ellipsis-vertical"
             size={21}
-            onPress={() =>
-              Alert.alert(group.name, 'Group actions', [
-                { text: 'Shared media', onPress: () => router.push(`/media/${groupId}`) },
-                { text: 'Cancel', style: 'cancel' },
-              ])
-            }
+            onPress={() => setMenuOpen(true)}
+            accessibilityLabel="Group info menu"
           />
         }
       />
 
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingBottom: insets.bottom + 28,
+          width: '100%',
+          maxWidth: isDesktop ? 720 : undefined,
+          alignSelf: 'center',
+        }}
+      >
         <View style={{ alignItems: 'center', paddingHorizontal: 20, paddingTop: 16 }}>
-          <Avatar
-            name={group.name}
-            photo={group.photo}
-            color={group.color}
-            icon={group.photo ? undefined : 'people'}
-            size={photoSize}
-            style={{ borderRadius: photoSize / 2 }}
-          />
+          <Pressable onPress={choosePhoto} accessibilityLabel="Change group photo">
+            <Avatar
+              name={group.name}
+              photo={group.photo}
+              color={group.color}
+              icon={group.photo ? undefined : 'people'}
+              size={photoSize}
+              style={{ borderRadius: photoSize / 2 }}
+            />
+            <View style={[styles.cameraBadge, { backgroundColor: theme.colors.accent, borderColor: theme.colors.bg }]}>
+              <Icon name="camera" size={17} color="#FFFFFF" />
+            </View>
+          </Pressable>
           <Txt size={22} weight="600" style={{ marginTop: 14, textAlign: 'center' }}>
             {group.name}
           </Txt>
@@ -104,7 +155,7 @@ export default function GroupInfoScreen() {
                 if (action.key === 'message') router.push(`/group/${groupId}`);
                 else if (action.key === 'media') router.push(`/media/${groupId}`);
                 else if (action.key === 'notify') toggleNotifications(groupId);
-                else Alert.alert('Add members', 'Member management is read-only in this demo.');
+                else showToast('Member management is read-only in this demo.');
               }}
               style={{ alignItems: 'center', width: 76 }}
             >
@@ -155,7 +206,7 @@ export default function GroupInfoScreen() {
             icon="images-outline"
             iconColor="#8774E1"
             title="Shared Media"
-            value={`${state.media.length}`}
+            value={`${media.length}`}
             onPress={() => router.push(`/media/${groupId}`)}
           />
           <RowDivider inset={56} />
@@ -164,9 +215,7 @@ export default function GroupInfoScreen() {
             iconColor="#3B7DD8"
             title="Group Link"
             value={`t.me/${group.name.toLowerCase().replace(/[^a-z0-9]+/g, '')}`}
-            onPress={() =>
-              Alert.alert('Group link', 'Copying invite links is outside the demo scope.')
-            }
+            onPress={() => showToast('Invite links are not available in this demo.')}
           />
           <RowDivider />
         </View>
@@ -234,15 +283,57 @@ export default function GroupInfoScreen() {
             title="Leave Group"
             destructive
             showChevron={false}
-            onPress={leave}
+            onPress={() => setConfirmLeave(true)}
           />
           <RowDivider />
         </View>
 
-        <Txt size={12} color={theme.colors.textTertiary} style={{ textAlign: 'center', marginTop: 16 }}>
-          Created in the local prototype
-        </Txt>
+        <View style={{ height: 24 }} />
       </ScrollView>
+
+      <MenuSheet
+        visible={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        title={group.name}
+        subtitle={`${group.members.length} members`}
+        actions={[
+          {
+            key: 'message',
+            label: 'Open chat',
+            icon: 'chatbubble-outline',
+            onPress: () => router.push(`/group/${groupId}`),
+          },
+          {
+            key: 'media',
+            label: 'Shared media',
+            icon: 'images-outline',
+            onPress: () => router.push(`/media/${groupId}`),
+          },
+          {
+            key: 'mute',
+            label: notifications ? 'Mute' : 'Unmute',
+            icon: notifications ? 'notifications-off-outline' : 'notifications-outline',
+            onPress: () => toggleNotifications(groupId),
+          },
+          {
+            key: 'leave',
+            label: 'Leave group',
+            icon: 'exit-outline',
+            destructive: true,
+            onPress: () => setConfirmLeave(true),
+          },
+        ]}
+      />
+
+      <ConfirmDialog
+        visible={confirmLeave}
+        title="Leave group"
+        message={`Are you sure you want to leave ${group.name}?`}
+        confirmLabel="Leave"
+        destructive
+        onCancel={() => setConfirmLeave(false)}
+        onConfirm={doLeave}
+      />
     </Screen>
   );
 }

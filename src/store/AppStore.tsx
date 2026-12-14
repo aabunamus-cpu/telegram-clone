@@ -7,6 +7,7 @@ import React, {
   useReducer,
   useRef,
 } from 'react';
+import { Platform } from 'react-native';
 import { channels, chats, contacts, groups, media, messages, sharedFiles, sharedLinks, user } from '@/data/seed';
 import { createTheme, type Theme } from '@/theme/palette';
 import type {
@@ -47,6 +48,7 @@ interface State {
   notifications: Record<string, boolean>;
   draftMemberIds: string[];
   draftGroupName: string;
+  toast: string | null;
 }
 
 const initialState: State = {
@@ -71,7 +73,28 @@ const initialState: State = {
   notifications: { c_maya: true, g_trip: false, ch_tech: true },
   draftMemberIds: [],
   draftGroupName: '',
+  toast: null,
 };
+
+const SESSION_KEY = 'telegram-clone-demo-signed-in';
+
+/**
+ * The app has no backend and no async storage, so a hard reload resets the
+ * demo data. We still keep the signed-in flag for the browser session so a
+ * refresh at /chats does not bounce the user back to the welcome screen.
+ */
+function restoreSession(state: State): State {
+  try {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.sessionStorage.getItem(SESSION_KEY) === '1') {
+        return { ...state, signedIn: true, verified: true };
+      }
+    }
+  } catch {
+    // Private mode / storage disabled: fall back to the default state.
+  }
+  return state;
+}
 
 type Action =
   | { type: 'SET_COUNTRY'; country: string; flag: string; dialCode: string }
@@ -82,16 +105,27 @@ type Action =
   | { type: 'SEND_MESSAGE'; chatId: string; message: Message; preview: string }
   | { type: 'MARK_MESSAGE_READ'; chatId: string; messageId: string }
   | { type: 'ADD_CHAT'; chat: Chat }
+  | { type: 'ADD_PHONE_CONTACT'; contact: Contact; chat: Chat }
   | { type: 'CREATE_GROUP'; group: Group; chat: Chat }
   | { type: 'CREATE_CHANNEL'; channel: Channel; chat: Chat }
   | { type: 'TOGGLE_REACTION'; channelId: string; postId: string; emoji: string }
   | { type: 'SET_APPEARANCE'; patch: Partial<Appearance> }
+  | { type: 'UPDATE_USER'; patch: Partial<User> }
+  | { type: 'UPDATE_GROUP'; groupId: string; patch: Partial<Group> }
+  | { type: 'UPDATE_CHANNEL'; channelId: string; patch: Partial<Channel> }
+  | { type: 'DELETE_MESSAGE'; chatId: string; messageId: string }
   | { type: 'TOGGLE_NOTIFICATIONS'; id: string }
+  | { type: 'TOGGLE_PIN'; chatId: string }
+  | { type: 'TOGGLE_MUTE'; id: string }
+  | { type: 'DELETE_CHAT'; chatId: string }
+  | { type: 'CLEAR_HISTORY'; chatId: string }
   | { type: 'LEAVE_GROUP'; groupId: string }
   | { type: 'LEAVE_CHANNEL'; channelId: string }
   | { type: 'SET_DRAFT_MEMBERS'; ids: string[] }
   | { type: 'SET_DRAFT_NAME'; name: string }
-  | { type: 'RESET_DRAFT' };
+  | { type: 'RESET_DRAFT' }
+  | { type: 'SHOW_TOAST'; message: string }
+  | { type: 'HIDE_TOAST' };
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -126,6 +160,14 @@ function reducer(state: State, action: Action): State {
     case 'ADD_CHAT':
       if (state.chats.some((c) => c.id === action.chat.id)) return state;
       return { ...state, chats: [action.chat, ...state.chats] };
+    case 'ADD_PHONE_CONTACT':
+      if (state.contacts.some((contact) => contact.id === action.contact.id)) return state;
+      return {
+        ...state,
+        contacts: [action.contact, ...state.contacts],
+        chats: [action.chat, ...state.chats],
+        messages: { ...state.messages, [action.contact.id]: [] },
+      };
     case 'SEND_MESSAGE': {
       const thread = state.messages[action.chatId] ?? [];
       const existing = state.chats.find((c) => c.id === action.chatId);
@@ -204,14 +246,99 @@ function reducer(state: State, action: Action): State {
       };
     case 'SET_APPEARANCE':
       return { ...state, appearance: { ...state.appearance, ...action.patch } };
-    case 'TOGGLE_NOTIFICATIONS':
+    case 'UPDATE_USER':
+      return { ...state, user: { ...state.user, ...action.patch } };
+    case 'UPDATE_GROUP':
       return {
         ...state,
+        groups: state.groups.map((group) =>
+          group.id === action.groupId ? { ...group, ...action.patch } : group,
+        ),
+      };
+    case 'UPDATE_CHANNEL':
+      return {
+        ...state,
+        channels: state.channels.map((channel) =>
+          channel.id === action.channelId ? { ...channel, ...action.patch } : channel,
+        ),
+      };
+    case 'DELETE_MESSAGE': {
+      const thread = state.messages[action.chatId] ?? [];
+      const remaining = thread.filter((m) => m.id !== action.messageId);
+      const last = remaining[remaining.length - 1];
+      return {
+        ...state,
+        messages: { ...state.messages, [action.chatId]: remaining },
+        chats: state.chats.map((c) =>
+          c.id === action.chatId
+            ? {
+                ...c,
+                preview:
+                  last?.text ??
+                  last?.caption ??
+                  (last?.image
+                    ? '📷 Photo'
+                    : last?.video
+                      ? '📹 Video'
+                      : last?.audio
+                        ? '🎤 Voice message'
+                        : last?.file
+                          ? '📎 File'
+                          : 'No messages'),
+              }
+            : c,
+        ),
+      };
+    }
+    case 'TOGGLE_NOTIFICATIONS': {
+      const enabled = !(state.notifications[action.id] ?? true);
+      return {
+        ...state,
+        chats: state.chats.map((c) => (c.id === action.id ? { ...c, muted: !enabled } : c)),
         notifications: {
           ...state.notifications,
-          [action.id]: !(state.notifications[action.id] ?? true),
+          [action.id]: enabled,
         },
       };
+    }
+    case 'TOGGLE_PIN':
+      return {
+        ...state,
+        chats: state.chats.map((c) =>
+          c.id === action.chatId ? { ...c, pinned: !c.pinned } : c,
+        ),
+      };
+    case 'TOGGLE_MUTE': {
+      const chat = state.chats.find((c) => c.id === action.id);
+      const wasMuted = chat ? !!chat.muted : state.notifications[action.id] === false;
+      const muted = !wasMuted;
+      return {
+        ...state,
+        chats: state.chats.map((c) => (c.id === action.id ? { ...c, muted } : c)),
+        notifications: { ...state.notifications, [action.id]: !muted },
+      };
+    }
+    case 'DELETE_CHAT': {
+      const messages = { ...state.messages };
+      delete messages[action.chatId];
+      return {
+        ...state,
+        chats: state.chats.filter((c) => c.id !== action.chatId),
+        messages,
+      };
+    }
+    case 'CLEAR_HISTORY': {
+      const existing = state.chats.find((c) => c.id === action.chatId);
+      return {
+        ...state,
+        messages: { ...state.messages, [action.chatId]: [] },
+        chats: existing
+          ? state.chats.map((c) =>
+              c.id === action.chatId ? { ...c, preview: 'No messages', unread: 0 } : c,
+            )
+          : state.chats,
+      };
+    }
     case 'LEAVE_GROUP': {
       const messages = { ...state.messages };
       delete messages[action.groupId];
@@ -234,6 +361,10 @@ function reducer(state: State, action: Action): State {
       return { ...state, draftGroupName: action.name };
     case 'RESET_DRAFT':
       return { ...state, draftMemberIds: [], draftGroupName: '' };
+    case 'SHOW_TOAST':
+      return { ...state, toast: action.message };
+    case 'HIDE_TOAST':
+      return { ...state, toast: null };
     default:
       return state;
   }
@@ -250,6 +381,15 @@ interface AppContextValue {
   markRead: (chatId: string) => void;
   sendMessage: (chatId: string, text: string, extra?: Partial<Message>) => void;
   ensurePrivateChat: (contactId: string) => void;
+  togglePin: (chatId: string) => void;
+  toggleMute: (id: string) => void;
+  deleteChat: (chatId: string) => void;
+  clearHistory: (chatId: string) => void;
+  deleteMessage: (chatId: string, messageId: string) => void;
+  updateUser: (patch: Partial<User>) => void;
+  updateGroup: (groupId: string, patch: Partial<Group>) => void;
+  updateChannel: (channelId: string, patch: Partial<Channel>) => void;
+  showToast: (message: string) => void;
   createGroup: (name: string, memberIds: string[], photo?: MediaItem['photo']) => string;
   createChannel: (name: string, about: string, photo?: MediaItem['photo']) => string;
   toggleReaction: (channelId: string, postId: string, emoji: string) => void;
@@ -268,9 +408,20 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [state, dispatch] = useReducer(reducer, initialState, restoreSession);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  useEffect(() => {
+    try {
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        if (state.signedIn) window.sessionStorage.setItem(SESSION_KEY, '1');
+        else window.sessionStorage.removeItem(SESSION_KEY);
+      }
+    } catch {
+      // Ignore storage failures; the app still works for this session.
+    }
+  }, [state.signedIn]);
 
   const theme = useMemo(() => createTheme(state.appearance), [state.appearance]);
 
@@ -283,6 +434,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const signIn = useCallback(() => dispatch({ type: 'SIGN_IN' }), []);
   const signOut = useCallback(() => dispatch({ type: 'SIGN_OUT' }), []);
   const markRead = useCallback((chatId: string) => dispatch({ type: 'MARK_READ', chatId }), []);
+
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
+
+  const showToast = useCallback((message: string) => {
+    dispatch({ type: 'SHOW_TOAST', message });
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => dispatch({ type: 'HIDE_TOAST' }), 2400);
+  }, []);
+
+  const togglePin = useCallback((chatId: string) => dispatch({ type: 'TOGGLE_PIN', chatId }), []);
+  const toggleMute = useCallback((id: string) => dispatch({ type: 'TOGGLE_MUTE', id }), []);
+  const deleteChat = useCallback((chatId: string) => dispatch({ type: 'DELETE_CHAT', chatId }), []);
+  const clearHistory = useCallback((chatId: string) => dispatch({ type: 'CLEAR_HISTORY', chatId }), []);
+  const deleteMessage = useCallback(
+    (chatId: string, messageId: string) => dispatch({ type: 'DELETE_MESSAGE', chatId, messageId }),
+    [],
+  );
+  const updateUser = useCallback((patch: Partial<User>) => dispatch({ type: 'UPDATE_USER', patch }), []);
+  const updateGroup = useCallback(
+    (groupId: string, patch: Partial<Group>) =>
+      dispatch({ type: 'UPDATE_GROUP', groupId, patch }),
+    [],
+  );
+  const updateChannel = useCallback(
+    (channelId: string, patch: Partial<Channel>) =>
+      dispatch({ type: 'UPDATE_CHANNEL', channelId, patch }),
+    [],
+  );
 
   const sendMessage = useCallback((chatId: string, text: string, extra?: Partial<Message>) => {
     const message: Message = {
@@ -297,7 +479,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       type: 'SEND_MESSAGE',
       chatId,
       message,
-      preview: text.trim() || (extra?.image ? '📷 Photo' : extra?.file ? '📎 File' : ''),
+      preview:
+        text.trim() ||
+        (extra?.video
+          ? '📹 Video'
+          : extra?.audio
+            ? '🎤 Voice message'
+            : extra?.image
+              ? '📷 Photo'
+              : extra?.file
+                ? '📎 File'
+                : ''),
     });
     const timer = setTimeout(() => {
       dispatch({ type: 'MARK_MESSAGE_READ', chatId, messageId: message.id });
@@ -445,6 +637,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       markRead,
       sendMessage,
       ensurePrivateChat,
+      togglePin,
+      toggleMute,
+      deleteChat,
+      clearHistory,
+      deleteMessage,
+      updateUser,
+      updateGroup,
+      updateChannel,
+      showToast,
       createGroup,
       createChannel,
       toggleReaction,
@@ -469,6 +670,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       markRead,
       sendMessage,
       ensurePrivateChat,
+      togglePin,
+      toggleMute,
+      deleteChat,
+      clearHistory,
+      deleteMessage,
+      updateUser,
+      updateGroup,
+      updateChannel,
+      showToast,
       createGroup,
       createChannel,
       toggleReaction,

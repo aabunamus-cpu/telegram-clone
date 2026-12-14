@@ -1,7 +1,7 @@
 # AI prompt, output and revisions
 
 This document records how AI was used while building the Telegram clone. The work was done with an
-AI coding agent (OpenCode) inside the project folder, not by copying a finished template.
+AI coding assistant in VS Code through Copilot SDK, not by copying a finished template.
 
 ## 1. The prompt used
 

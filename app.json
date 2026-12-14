@@ -30,7 +30,16 @@
       "favicon": "./assets/favicon.png",
       "name": "Telegram Clone"
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to use photos for profile, group and channel images."
+        }
+      ],
+      "expo-status-bar"
+    ],
     "experiments": {
       "typedRoutes": false
     }

@@ -12,19 +12,40 @@ import type {
 } from '@/types';
 
 export const PHOTOS = {
-  sunset: require('../../assets/photos/photo-sunset.png'),
-  ocean: require('../../assets/photos/photo-ocean.png'),
-  forest: require('../../assets/photos/photo-forest.png'),
-  city: require('../../assets/photos/photo-city.png'),
-  desert: require('../../assets/photos/photo-desert.png'),
-  bloom: require('../../assets/photos/photo-bloom.png'),
-  flowers: require('../../assets/photos/photo-flowers.png'),
-  snow: require('../../assets/photos/photo-snow.png'),
-  cafe: require('../../assets/photos/photo-cafe.png'),
-  lavender: require('../../assets/photos/photo-lavender.png'),
-  wideSunset: require('../../assets/photos/wide-sunset.png'),
-  wideOcean: require('../../assets/photos/wide-ocean.png'),
-  wideCity: require('../../assets/photos/wide-city.png'),
+  sunset: require('../../assets/photos/photo-sunset.jpg'),
+  ocean: require('../../assets/photos/photo-ocean.jpg'),
+  forest: require('../../assets/photos/photo-forest.jpg'),
+  city: require('../../assets/photos/photo-city.jpg'),
+  desert: require('../../assets/photos/photo-desert.jpg'),
+  bloom: require('../../assets/photos/photo-bloom.jpg'),
+  flowers: require('../../assets/photos/photo-flowers.jpg'),
+  snow: require('../../assets/photos/photo-snow.jpg'),
+  cafe: require('../../assets/photos/photo-cafe.jpg'),
+  lavender: require('../../assets/photos/photo-lavender.jpg'),
+  wideSunset: require('../../assets/photos/wide-sunset.jpg'),
+  wideOcean: require('../../assets/photos/wide-ocean.jpg'),
+  wideCity: require('../../assets/photos/wide-city.jpg'),
+};
+
+export const AVATARS = {
+  alex: require('../../assets/avatars/avatar-12.jpg'),
+  maya: require('../../assets/avatars/avatar-5.jpg'),
+  omar: require('../../assets/avatars/avatar-20.jpg'),
+  nadia: require('../../assets/avatars/avatar-26.jpg'),
+  sara: require('../../assets/avatars/avatar-32.jpg'),
+  yousef: require('../../assets/avatars/avatar-38.jpg'),
+  lina: require('../../assets/avatars/avatar-44.jpg'),
+  karim: require('../../assets/avatars/avatar-49.jpg'),
+  dana: require('../../assets/avatars/avatar-51.jpg'),
+  tarek: require('../../assets/avatars/avatar-56.jpg'),
+  hala: require('../../assets/avatars/avatar-60.jpg'),
+  ahmed: require('../../assets/avatars/avatar-63.jpg'),
+  rana: require('../../assets/avatars/avatar-68.jpg'),
+  groupA: require('../../assets/avatars/avatar-70.jpg'),
+  groupB: require('../../assets/avatars/avatar-15.jpg'),
+  groupC: require('../../assets/avatars/avatar-24.jpg'),
+  extraA: require('../../assets/avatars/avatar-33.jpg'),
+  extraB: require('../../assets/avatars/avatar-47.jpg'),
 };
 
 export const DEMO_CODE = '12345';
@@ -46,7 +67,8 @@ export const user: User = {
   name: 'Alex Carter',
   username: 'alexcarter',
   phone: '+1 202 555 0143',
-  photo: PHOTOS.ocean,
+  bio: 'Product designer · coffee, cameras and long walks.',
+  photo: AVATARS.alex,
   color: '#3390EC',
 };
 
@@ -57,9 +79,10 @@ export const contacts: Contact[] = [
     username: 'mayahaddad',
     phone: '+1 415 555 0132',
     status: 'online',
+    bio: 'UX researcher. Always planning the next trip 🌄',
     online: true,
     color: '#E16B5C',
-    photo: PHOTOS.bloom,
+    photo: AVATARS.maya,
   },
   {
     id: 'c_omar',
@@ -67,8 +90,9 @@ export const contacts: Contact[] = [
     username: 'omarkhalil',
     phone: '+20 100 555 0198',
     status: 'last seen 12 minutes ago',
+    bio: 'Front-end engineer. Building calm interfaces.',
     color: '#2C7FB8',
-    photo: PHOTOS.city,
+    photo: AVATARS.omar,
   },
   {
     id: 'c_nadia',
@@ -76,7 +100,9 @@ export const contacts: Contact[] = [
     username: 'nadiafarouk',
     phone: '+20 122 555 0177',
     status: 'last seen recently',
+    bio: 'Photographer · available for workshops.',
     color: '#8774E1',
+    photo: AVATARS.nadia,
   },
   {
     id: 'c_sara',
@@ -84,9 +110,10 @@ export const contacts: Contact[] = [
     username: 'saramansour',
     phone: '+971 50 555 0114',
     status: 'online',
+    bio: 'Marketing lead. Dogs, books, good coffee.',
     online: true,
     color: '#3FAE6A',
-    photo: PHOTOS.desert,
+    photo: AVATARS.sara,
   },
   {
     id: 'c_yousef',
@@ -94,7 +121,9 @@ export const contacts: Contact[] = [
     username: 'yousefadel',
     phone: '+962 79 555 0102',
     status: 'last seen 1 hour ago',
+    bio: 'Motion designer. Making things move.',
     color: '#F0743B',
+    photo: AVATARS.yousef,
   },
   {
     id: 'c_lina',
@@ -102,8 +131,9 @@ export const contacts: Contact[] = [
     username: 'linahaddad',
     phone: '+1 415 555 0188',
     status: 'last seen yesterday',
+    bio: 'Architect · plant collector 🌿',
     color: '#E8588D',
-    photo: PHOTOS.flowers,
+    photo: AVATARS.lina,
   },
   {
     id: 'c_karim',
@@ -111,7 +141,9 @@ export const contacts: Contact[] = [
     username: 'karimnabil',
     phone: '+20 111 555 0166',
     status: 'last seen 3 hours ago',
+    bio: 'Backend developer. APIs and coffee.',
     color: '#5D6BC4',
+    photo: AVATARS.karim,
   },
   {
     id: 'c_dana',
@@ -119,9 +151,10 @@ export const contacts: Contact[] = [
     username: 'danasaleh',
     phone: '+966 55 555 0199',
     status: 'online',
+    bio: 'Brand strategist. Colour obsessive.',
     online: true,
     color: '#2FA58A',
-    photo: PHOTOS.lavender,
+    photo: AVATARS.dana,
   },
   {
     id: 'c_tarek',
@@ -129,8 +162,9 @@ export const contacts: Contact[] = [
     username: 'tarekziad',
     phone: '+971 52 555 0155',
     status: 'last seen 2 days ago',
+    bio: 'Outdoors, snowboards and film cameras.',
     color: '#9A6A43',
-    photo: PHOTOS.snow,
+    photo: AVATARS.tarek,
   },
   {
     id: 'c_hala',
@@ -138,7 +172,9 @@ export const contacts: Contact[] = [
     username: 'halayoussef',
     phone: '+20 106 555 0121',
     status: 'last seen 5 minutes ago',
+    bio: 'Teacher and mum of two ❤️',
     color: '#C24A8A',
+    photo: AVATARS.hala,
   },
   {
     id: 'c_ahmed',
@@ -146,7 +182,9 @@ export const contacts: Contact[] = [
     username: 'ahmedsamir',
     phone: '+20 128 555 0140',
     status: 'last seen 8 minutes ago',
+    bio: 'Student · computer science.',
     color: '#3E8E4E',
+    photo: AVATARS.ahmed,
   },
   {
     id: 'c_rana',
@@ -154,7 +192,9 @@ export const contacts: Contact[] = [
     username: 'ranaibrahim',
     phone: '+20 109 555 0163',
     status: 'last seen just now',
+    bio: 'Illustrator & icon designer.',
     color: '#B37A1E',
+    photo: AVATARS.rana,
   },
 ];
 
@@ -227,7 +267,7 @@ export const channels: Channel[] = [
       {
         id: 'tp2',
         photo: PHOTOS.wideCity,
-        caption: 'Night mode on the new Pixel 12 — shot hand-held, no tripod. What do you think?',
+        caption: 'Shot from a seaplane over the islands — no filter, just the afternoon light. What do you think?',
         time: '21:05',
         date: 'Yesterday',
         views: '31.8K',
@@ -585,31 +625,31 @@ export const media: MediaItem[] = [
   {
     id: 'm1',
     photo: PHOTOS.sunset,
-    caption: 'Golden hour in the mountains 🌄',
+    caption: 'Golden hour on the beach 🌅',
     sender: 'Maya Haddad',
     date: '14 Jun 2026',
   },
   {
     id: 'm2',
     photo: PHOTOS.ocean,
-    caption: 'Weekend by the sea',
+    caption: 'Diving in the blue 🤿',
     sender: 'Omar Khalil',
     date: '02 Jun 2026',
   },
-  { id: 'm3', photo: PHOTOS.city, caption: 'City lights', sender: 'You', date: '28 May 2026' },
+  { id: 'm3', photo: PHOTOS.city, caption: 'Islands from the air ✈️', sender: 'You', date: '28 May 2026' },
   {
     id: 'm4',
     photo: PHOTOS.bloom,
-    caption: 'Colour study for the new brand',
+    caption: 'Red bloom in the garden',
     sender: 'Maya Haddad',
     date: '21 May 2026',
   },
-  { id: 'm5', photo: PHOTOS.forest, caption: 'Morning hike', sender: 'Sara Mansour', date: '12 May 2026' },
-  { id: 'm6', photo: PHOTOS.desert, caption: 'Dunes at sunset', sender: 'Yousef Adel', date: '03 May 2026' },
-  { id: 'm7', photo: PHOTOS.flowers, caption: 'Spring in the park', sender: 'Lina Haddad', date: '24 Apr 2026' },
-  { id: 'm8', photo: PHOTOS.snow, caption: 'Ski trip', sender: 'Tarek Ziad', date: '18 Apr 2026' },
-  { id: 'm9', photo: PHOTOS.cafe, caption: 'Coffee break ☕️', sender: 'Nadia Farouk', date: '09 Apr 2026' },
-  { id: 'm10', photo: PHOTOS.lavender, caption: 'Lavender fields', sender: 'Dana Saleh', date: '01 Apr 2026' },
+  { id: 'm5', photo: PHOTOS.forest, caption: 'Still water in the fjord', sender: 'Sara Mansour', date: '12 May 2026' },
+  { id: 'm6', photo: PHOTOS.desert, caption: 'Above the clouds 🚵', sender: 'Yousef Adel', date: '03 May 2026' },
+  { id: 'm7', photo: PHOTOS.flowers, caption: 'Orange petals', sender: 'Lina Haddad', date: '24 Apr 2026' },
+  { id: 'm8', photo: PHOTOS.snow, caption: 'Into the ice cave ❄️', sender: 'Tarek Ziad', date: '18 Apr 2026' },
+  { id: 'm9', photo: PHOTOS.cafe, caption: 'Tulips in the evening light', sender: 'Nadia Farouk', date: '09 Apr 2026' },
+  { id: 'm10', photo: PHOTOS.lavender, caption: 'Pink blossoms 🌸', sender: 'Dana Saleh', date: '01 Apr 2026' },
 ];
 
 export const sharedFiles: SharedFile[] = [
@@ -617,7 +657,7 @@ export const sharedFiles: SharedFile[] = [
   { id: 'f2', name: 'Brand-guidelines.pdf', size: '8.1 MB', date: '02 Jun 2026', kind: 'pdf' },
   { id: 'f3', name: 'Trip-itinerary.docx', size: '84 KB', date: '28 May 2026', kind: 'doc' },
   { id: 'f4', name: 'Budget-2026.xlsx', size: '340 KB', date: '21 May 2026', kind: 'sheet' },
-  { id: 'f5', name: 'Pitch-deck.pptx', size: '12.6 MB', date: '12 May 2026', kind: 'ppt' },
+  { id: 'f5', name: 'Pitch-deck.pdf', size: '12.6 MB', date: '12 May 2026', kind: 'pdf' },
 ];
 
 export const sharedLinks: SharedLink[] = [

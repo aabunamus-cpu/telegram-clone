@@ -13,6 +13,7 @@ export interface User {
   name: string;
   username: string;
   phone: string;
+  bio?: string;
   photo?: ImageSourcePropType;
   color: string;
 }
@@ -23,6 +24,7 @@ export interface Contact {
   username: string;
   phone: string;
   status: string;
+  bio?: string;
   color: string;
   photo?: ImageSourcePropType;
   online?: boolean;
@@ -83,12 +85,34 @@ export interface Chat {
   unread?: number;
 }
 
-export type AttachmentKind = 'pdf' | 'doc' | 'sheet' | 'ppt' | 'img';
+export type AttachmentKind = 'pdf' | 'doc' | 'sheet' | 'ppt' | 'img' | 'other';
 
 export interface Attachment {
   name: string;
   size: string;
   kind: AttachmentKind;
+  uri?: string;
+}
+
+export interface VideoAttachment {
+  photo?: ImageSourcePropType;
+  duration: string;
+  uri?: string;
+}
+
+export interface AudioAttachment {
+  title?: string;
+  duration: string;
+  durationSec?: number;
+  voice?: boolean;
+  uri?: string;
+  waveform?: number[];
+}
+
+export interface ReplyContext {
+  id: string;
+  senderName: string;
+  preview: string;
 }
 
 export interface Message {
@@ -100,7 +124,10 @@ export interface Message {
   image?: ImageSourcePropType;
   caption?: string;
   file?: Attachment;
+  video?: VideoAttachment;
+  audio?: AudioAttachment;
   dateLabel?: string;
+  replyTo?: ReplyContext;
 }
 
 export interface MediaItem {
@@ -117,6 +144,7 @@ export interface SharedFile {
   size: string;
   date: string;
   kind: AttachmentKind;
+  uri?: string;
 }
 
 export interface SharedLink {

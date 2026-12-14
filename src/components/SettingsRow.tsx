@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { useTheme } from '@/store/AppStore';
+import { useHover } from '@/hooks/useHover';
 import { Icon, Txt } from './Txt';
 
 interface SettingsRowProps {
@@ -35,6 +36,7 @@ export function SettingsRow({
   radius = 0,
 }: SettingsRowProps) {
   const theme = useTheme();
+  const { hovered, onHoverIn, onHoverOut } = useHover();
   const content = (
     <>
       {icon ? (
@@ -80,7 +82,7 @@ export function SettingsRow({
 
   if (!onPress) {
     return (
-      <View style={[[styles.row, { backgroundColor: bg ?? theme.colors.bar }], { borderRadius: radius }]}>
+      <View style={[styles.row, { backgroundColor: bg ?? theme.colors.bar, borderRadius: radius }]}>
         {content}
       </View>
     );
@@ -90,10 +92,12 @@ export function SettingsRow({
     <Pressable
       onPress={onPress}
       disabled={!onPress}
+      onHoverIn={onHoverIn}
+      onHoverOut={onHoverOut}
       android_ripple={{ color: theme.colors.surfacePressed }}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: bg ?? theme.colors.bar, borderRadius: radius },
+        { backgroundColor: hovered ? theme.colors.surfaceHover : bg ?? theme.colors.bar, borderRadius: radius },
         pressed ? { backgroundColor: theme.colors.surfacePressed } : null,
       ]}
     >

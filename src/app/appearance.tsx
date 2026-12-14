@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/AppHeader';
@@ -24,6 +24,7 @@ export default function AppearanceScreen() {
   const insets = useSafeAreaInsets();
   const { state, setAppearance } = useApp();
   const appearance = state.appearance;
+  const [hoveredMode, setHoveredMode] = useState<ThemeMode | null>(null);
 
   const modeCard = (mode: ThemeMode, title: string) => {
     const active = appearance.mode === mode;
@@ -31,10 +32,19 @@ export default function AppearanceScreen() {
     return (
       <Pressable
         onPress={() => setAppearance({ mode })}
+        onHoverIn={() => setHoveredMode(mode)}
+        onHoverOut={() => setHoveredMode(null)}
         style={({ pressed }) => [
           styles.modeCard,
           {
-            backgroundColor: isDark ? '#1C1C1C' : '#FFFFFF',
+            backgroundColor:
+              hoveredMode === mode
+                ? isDark
+                  ? '#262626'
+                  : '#F6F9FC'
+                : isDark
+                  ? '#1C1C1C'
+                  : '#FFFFFF',
             borderColor: active ? theme.colors.accent : theme.colors.divider,
             borderWidth: active ? 2 : 1,
             opacity: pressed ? 0.88 : 1,
@@ -95,11 +105,20 @@ export default function AppearanceScreen() {
   return (
     <Screen>
       <AppHeader
+        center
         title="Chat Appearance"
         left={<IconButton name="arrow-back" onPress={() => router.back()} />}
       />
 
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
+      <ScrollView
+        contentContainerStyle={{
+          paddingBottom: insets.bottom + 32,
+          width: '100%',
+          maxWidth: 720,
+          alignSelf: 'center',
+          flexGrow: 1,
+        }}
+      >
         <View style={styles.previewWrap}>
           <View style={styles.preview}>
             <Wallpaper />
@@ -129,7 +148,10 @@ export default function AppearanceScreen() {
                 Pretty close to Telegram 👌
               </Txt>
               <Txt size={10} color={theme.colors.bubbleMeta} style={{ alignSelf: 'flex-end', marginTop: 2 }}>
-                10:42 ✓✓
+                10:42{' '}
+                <Txt size={10} color={theme.colors.accent}>
+                  ✓✓
+                </Txt>
               </Txt>
             </View>
           </View>

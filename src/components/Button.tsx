@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { useTheme } from '@/store/AppStore';
+import { useHover } from '@/hooks/useHover';
 import { Txt } from './Txt';
 
 interface ButtonProps {
@@ -13,6 +14,7 @@ interface ButtonProps {
 
 export function Button({ title, onPress, disabled, variant = 'primary', style }: ButtonProps) {
   const theme = useTheme();
+  const { hovered, onHoverIn, onHoverOut } = useHover();
   const bg =
     variant === 'primary'
       ? theme.colors.accent
@@ -25,10 +27,15 @@ export function Button({ title, onPress, disabled, variant = 'primary', style }:
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      onHoverIn={onHoverIn}
+      onHoverOut={onHoverOut}
       android_ripple={{ color: 'rgba(255,255,255,0.18)' }}
       style={({ pressed }) => [
         styles.base,
-        { backgroundColor: bg, opacity: disabled ? 0.45 : pressed ? 0.88 : 1 },
+        {
+          backgroundColor: hovered && !disabled && variant === 'secondary' ? theme.colors.surfaceHover : bg,
+          opacity: disabled ? 0.45 : pressed ? 0.88 : hovered ? 0.94 : 1,
+        },
         style,
       ]}
     >

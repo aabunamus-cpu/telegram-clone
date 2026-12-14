@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/store/AppStore';
 import { IconButton } from './IconButton';
 import { Txt } from './Txt';
@@ -7,9 +7,11 @@ import { Txt } from './Txt';
 export function SearchField({
   placeholder = 'Search',
   onPress,
+  style,
 }: {
   placeholder?: string;
   onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
 }) {
   const theme = useTheme();
   return (
@@ -19,6 +21,7 @@ export function SearchField({
       style={({ pressed }) => [
         styles.field,
         { backgroundColor: theme.colors.searchBg, opacity: pressed ? 0.8 : 1 },
+        style,
       ]}
     >
       <IconButton name="search" size={18} color={theme.colors.textTertiary} disabled style={styles.icon} />
@@ -35,16 +38,27 @@ export function SearchInput({
   placeholder = 'Search',
   autoFocus,
   onSubmit,
+  flex,
+  style,
 }: {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
   autoFocus?: boolean;
   onSubmit?: () => void;
+  flex?: boolean;
+  style?: StyleProp<ViewStyle>;
 }) {
   const theme = useTheme();
   return (
-    <View style={[styles.field, { backgroundColor: theme.colors.searchBg }]}>
+    <View
+      style={[
+        styles.field,
+        flex ? { flex: 1 } : null,
+        { backgroundColor: theme.colors.searchBg },
+        style,
+      ]}
+    >
       <IconButton name="search" size={18} color={theme.colors.textTertiary} disabled style={styles.icon} />
       <TextInput
         value={value}
@@ -82,12 +96,12 @@ export function SearchInput({
 const styles = StyleSheet.create({
   field: {
     height: 40,
+    minHeight: 40,
     borderRadius: 10,
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: 2,
     paddingRight: 6,
-    flex: 1,
   },
   icon: { width: 34, height: 40 },
   input: { flex: 1, paddingRight: 6, height: 40 },

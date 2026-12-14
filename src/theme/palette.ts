@@ -49,6 +49,7 @@ export interface Theme {
     surface: string;
     surfaceAlt: string;
     surfacePressed: string;
+    surfaceHover: string;
     searchBg: string;
     text: string;
     textSecondary: string;
@@ -98,6 +99,7 @@ export function createTheme(appearance: Appearance): Theme {
       surface: isDark ? '#2A2A2A' : '#F4F4F5',
       surfaceAlt: isDark ? '#232323' : '#F7F8FA',
       surfacePressed: isDark ? '#333333' : '#ECEDEF',
+      surfaceHover: isDark ? '#252525' : '#F4F6F8',
       searchBg: isDark ? '#2C2C2C' : '#F1F2F4',
       text: isDark ? '#FFFFFF' : '#0F0F0F',
       textSecondary: isDark ? '#9E9E9E' : '#707579',

@@ -44,7 +44,7 @@ export default function ContactsScreen() {
         left={<IconButton name="arrow-back" onPress={() => router.back()} />}
         right={<IconButton name="search" onPress={() => router.push('/search')} />}
       />
-      <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 4 }}>
+      <View style={{ width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 12, paddingTop: 8, paddingBottom: 4 }}>
         <SearchInput value={query} onChangeText={setQuery} placeholder="Search contacts" />
       </View>
 
@@ -68,7 +68,13 @@ export default function ContactsScreen() {
             {query.trim() ? `No contacts match “${query.trim()}”.` : 'No contacts found.'}
           </Txt>
         }
-        contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
+        contentContainerStyle={{
+          paddingBottom: insets.bottom + 20,
+          width: '100%',
+          maxWidth: 720,
+          alignSelf: 'center',
+          flexGrow: 1,
+        }}
         keyboardShouldPersistTaps="handled"
       />
     </Screen>

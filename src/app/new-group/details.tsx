@@ -19,6 +19,7 @@ import { Screen } from '@/components/Screen';
 import { Icon, Txt } from '@/components/Txt';
 import { PHOTOS } from '@/data/seed';
 import { useApp, useTheme } from '@/store/AppStore';
+import { pickProfileImage } from '@/utils/attachments';
 
 const PHOTO_CHOICES: { key: string; photo: ImageSourcePropType }[] = [
   { key: 'bloom', photo: PHOTOS.bloom },
@@ -32,8 +33,9 @@ export default function NewGroupDetailsScreen() {
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { state, setDraftName, resetDraft, createGroup, markRead } = useApp();
+  const { state, setDraftName, resetDraft, createGroup, markRead, showToast } = useApp();
   const [photo, setPhoto] = useState<ImageSourcePropType | undefined>(undefined);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const selected = state.contacts.filter((c) => state.draftMemberIds.includes(c.id));
   const canCreate = selected.length > 0;
@@ -48,9 +50,22 @@ export default function NewGroupDetailsScreen() {
     setTimeout(() => router.push(`/group/${groupId}`), 160);
   };
 
+  const chooseDevicePhoto = async () => {
+    try {
+      const uri = await pickProfileImage();
+      if (uri) {
+        setPhoto({ uri });
+        setPickerOpen(false);
+      }
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not open the photo picker.');
+    }
+  };
+
   return (
     <Screen>
       <AppHeader
+        center
         title="New Group"
         subtitle={`${selected.length} of ${state.contacts.length} selected`}
         left={<IconButton name="arrow-back" onPress={() => router.back()} />}
@@ -80,24 +95,106 @@ export default function NewGroupDetailsScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
+          contentContainerStyle={{
+          paddingBottom: insets.bottom + 28,
+          width: '100%',
+          maxWidth: 720,
+          alignSelf: 'center',
+          flexGrow: 1,
+        }}
           keyboardShouldPersistTaps="handled"
         >
           <View style={{ alignItems: 'center', paddingTop: 22 }}>
-            <Pressable
-              onPress={() => setPhoto(photo ? undefined : PHOTO_CHOICES[0].photo)}
-              style={{ alignItems: 'center' }}
-            >
+            <Pressable onPress={() => setPickerOpen((open) => !open)}>
               {photo ? (
-                <Image source={photo} style={{ width: 96, height: 96, borderRadius: 48 }} />
+                <Image source={photo} style={{ width: 112, height: 112, borderRadius: 56 }} />
               ) : (
-                <Avatar name={name || 'New Group'} color="#8774E1" icon="people" size={96} />
+                <Avatar name={name || 'New Group'} color="#8774E1" icon="people" size={112} />
               )}
-              <Txt size={13} color={theme.colors.accent} style={{ marginTop: 8 }}>
-                {photo ? 'Remove photo' : 'Set photo'}
-              </Txt>
+              <View
+                style={[
+                  styles.cameraBadge,
+                  { backgroundColor: theme.colors.accent, borderColor: theme.colors.bg },
+                ]}
+              >
+                <Icon name="camera" size={17} color="#FFFFFF" />
+              </View>
             </Pressable>
+            <Txt size={12.5} color={theme.colors.textSecondary} style={{ marginTop: 8 }}>
+              Tap to set a group photo
+            </Txt>
           </View>
+
+          {pickerOpen ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{
+            paddingHorizontal: 14,
+            paddingTop: 12,
+            width: '100%',
+            maxWidth: 720,
+            alignSelf: 'center',
+            flexGrow: 1,
+          }}
+            >
+              <Pressable
+                onPress={chooseDevicePhoto}
+                style={{ alignItems: 'center', marginRight: 10 }}
+              >
+                <View
+                  style={[
+                    styles.pickerOption,
+                    styles.emptyOption,
+                    { backgroundColor: theme.colors.surface, borderColor: theme.colors.accent },
+                  ]}
+                >
+                  <Icon name="image-outline" size={20} color={theme.colors.accent} />
+                </View>
+                <Txt size={10.5} color={theme.colors.textSecondary} style={{ marginTop: 4 }}>
+                  Device
+                </Txt>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setPhoto(undefined);
+                  setPickerOpen(false);
+                }}
+                style={{ alignItems: 'center', marginRight: 10 }}
+              >
+                <View
+                  style={[
+                    styles.pickerOption,
+                    styles.emptyOption,
+                    {
+                      backgroundColor: theme.colors.surface,
+                      borderColor: photo ? 'transparent' : theme.colors.accent,
+                    },
+                  ]}
+                >
+                  <Icon name="people-outline" size={20} color={theme.colors.textSecondary} />
+                </View>
+              </Pressable>
+              {PHOTO_CHOICES.map((choice) => (
+                <Pressable
+                  key={choice.key}
+                  onPress={() => {
+                    setPhoto(choice.photo);
+                    setPickerOpen(false);
+                  }}
+                  style={{ alignItems: 'center', marginRight: 10 }}
+                >
+                  <Image
+                    source={choice.photo}
+                    style={[
+                      styles.pickerOption,
+                      { borderColor: photo === choice.photo ? theme.colors.accent : 'transparent' },
+                    ]}
+                  />
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : null}
 
           <View style={{ paddingHorizontal: 18, paddingTop: 16 }}>
             <TextInput
@@ -122,57 +219,6 @@ export default function NewGroupDetailsScreen() {
               {name.trim().length}/40 · members can change the name later
             </Txt>
           </View>
-
-          <Txt
-            size={13}
-            weight="600"
-            color={theme.colors.textSecondary}
-            style={{ paddingHorizontal: 18, paddingTop: 20, paddingBottom: 8 }}
-          >
-            Sample photos
-          </Txt>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14 }}>
-            <Pressable onPress={() => setPhoto(undefined)} style={{ alignItems: 'center', marginRight: 12 }}>
-              <View
-                style={{
-                  width: 54,
-                  height: 54,
-                  borderRadius: 27,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: theme.colors.surface,
-                  borderWidth: 2,
-                  borderColor: photo ? 'transparent' : theme.colors.accent,
-                }}
-              >
-                <Icon name="close" size={22} color={theme.colors.textSecondary} />
-              </View>
-              <Txt size={11} color={theme.colors.textSecondary} style={{ marginTop: 4 }}>
-                None
-              </Txt>
-            </Pressable>
-            {PHOTO_CHOICES.map((choice) => (
-              <Pressable
-                key={choice.key}
-                onPress={() => setPhoto(choice.photo)}
-                style={{ alignItems: 'center', marginRight: 12 }}
-              >
-                <Image
-                  source={choice.photo}
-                  style={{
-                    width: 54,
-                    height: 54,
-                    borderRadius: 27,
-                    borderWidth: 2,
-                    borderColor: photo === choice.photo ? theme.colors.accent : 'transparent',
-                  }}
-                />
-                <Txt size={11} color={theme.colors.textSecondary} style={{ marginTop: 4 }}>
-                  {choice.key}
-                </Txt>
-              </Pressable>
-            ))}
-          </ScrollView>
 
           <Txt
             size={13}
@@ -247,34 +293,6 @@ export default function NewGroupDetailsScreen() {
               Add more members
             </Txt>
           </Pressable>
-
-          <View style={{ paddingHorizontal: 18, paddingTop: 22 }}>
-            <Pressable
-              onPress={create}
-              disabled={!canCreate}
-              style={({ pressed }) => ({
-                height: 50,
-                borderRadius: 12,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: theme.colors.accent,
-                opacity: !canCreate ? 0.45 : pressed ? 0.86 : 1,
-              })}
-            >
-              <Txt size={16} weight="600" color="#FFFFFF">
-                Create Group
-              </Txt>
-            </Pressable>
-            {!canCreate ? (
-              <Txt size={13} color={theme.colors.danger} style={{ textAlign: 'center', marginTop: 10 }}>
-                Select at least one member to create the group.
-              </Txt>
-            ) : (
-              <Txt size={12.5} color={theme.colors.textTertiary} style={{ textAlign: 'center', marginTop: 10 }}>
-                {selected.length} members will be added · you will be the admin
-              </Txt>
-            )}
-          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
@@ -282,6 +300,27 @@ export default function NewGroupDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
+  cameraBadge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pickerOption: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 2,
+  },
+  emptyOption: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   addCircle: {
     width: 40,
     height: 40,

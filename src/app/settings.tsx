@@ -1,13 +1,15 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/AppHeader';
 import { Avatar } from '@/components/Avatar';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { RowDivider, SectionLabel, SettingsRow } from '@/components/SettingsRow';
 import { Icon, Txt } from '@/components/Txt';
+import { useIsDesktop } from '@/hooks/useIsDesktop';
 import { useApp, useTheme } from '@/store/AppStore';
 import { ACCENTS } from '@/theme/palette';
 
@@ -15,7 +17,8 @@ export default function SettingsScreen() {
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { state, signOut, setAppearance } = useApp();
+  const isDesktop = useIsDesktop();
+  const { state, signOut, setAppearance, ensurePrivateChat, showToast } = useApp();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const doSignOut = () => {
@@ -24,24 +27,38 @@ export default function SettingsScreen() {
     router.replace('/');
   };
 
+  const openSavedMessages = () => {
+    ensurePrivateChat('me');
+    router.push('/chat/me');
+  };
+
   return (
     <Screen>
       <AppHeader
+        center
         title="Settings"
         left={<IconButton name="arrow-back" onPress={() => router.back()} />}
         right={
           <IconButton
             name="create-outline"
             size={22}
-            onPress={() => Alert.alert('Edit profile', 'Profile editing is disabled in this demo.')}
+            onPress={() => router.push('/profile/me')}
             accessibilityLabel="Edit profile"
           />
         }
       />
 
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingBottom: insets.bottom + 28,
+          width: '100%',
+          maxWidth: isDesktop ? 720 : undefined,
+          alignSelf: 'center',
+        }}
+      >
         <Pressable
-          onPress={() => Alert.alert('Profile', 'Profile editing is disabled in the local prototype.')}
+          onPress={() => router.push('/profile/me')}
           android_ripple={{ color: theme.colors.surfacePressed }}
           style={({ pressed }) => [
             styles.profile,
@@ -53,7 +70,6 @@ export default function SettingsScreen() {
             photo={state.user.photo}
             color={state.user.color}
             size={66}
-            online
             borderColor={theme.colors.bg}
           />
           <View style={{ flex: 1, marginLeft: 14 }}>
@@ -61,10 +77,10 @@ export default function SettingsScreen() {
               {state.user.name}
             </Txt>
             <Txt size={14} color={theme.colors.textSecondary} numberOfLines={1} style={{ marginTop: 2 }}>
-              {state.user.phone} · @{state.user.username}
+              {state.user.phone}
             </Txt>
-            <Txt size={13} color={theme.colors.accent} style={{ marginTop: 4 }}>
-              Tap to preview your profile
+            <Txt size={13.5} color={theme.colors.accent} numberOfLines={1} style={{ marginTop: 2 }}>
+              @{state.user.username}
             </Txt>
           </View>
           <Icon name="chevron-forward" size={18} color={theme.colors.textTertiary} />
@@ -77,14 +93,14 @@ export default function SettingsScreen() {
           iconColor="#3390EC"
           title="Saved Messages"
           subtitle="Your personal cloud storage"
-          onPress={() => Alert.alert('Saved Messages', 'Open a private chat with yourself in the full app.')}
+          onPress={openSavedMessages}
         />
         <RowDivider inset={56} />
         <SettingsRow
           icon="time-outline"
           iconColor="#3FAE6A"
           title="Recent Calls"
-          onPress={() => Alert.alert('Recent Calls', 'Call history is empty in this demo.')}
+          onPress={() => showToast('No recent calls in this demo.')}
         />
         <RowDivider inset={56} />
         <SettingsRow
@@ -92,28 +108,28 @@ export default function SettingsScreen() {
           iconColor="#8774E1"
           title="Devices"
           subtitle="1 active session"
-          onPress={() => Alert.alert('Devices', 'This prototype runs in a single local session.')}
+          onPress={() => showToast('You are signed in on this device only.')}
         />
         <RowDivider inset={56} />
         <SettingsRow
           icon="notifications-outline"
           iconColor="#F0743B"
           title="Notifications and Sounds"
-          onPress={() => Alert.alert('Notifications', 'Notification settings are mocked for this demo.')}
+          onPress={() => showToast('Notifications can be muted per chat from its ⋮ menu.')}
         />
         <RowDivider inset={56} />
         <SettingsRow
           icon="lock-closed-outline"
           iconColor="#707579"
           title="Privacy and Security"
-          onPress={() => Alert.alert('Privacy', 'Two-step verification is simulated locally.')}
+          onPress={() => showToast('Two-step verification is simulated locally.')}
         />
         <RowDivider inset={56} />
         <SettingsRow
           icon="folder-open-outline"
           iconColor="#2E9E5B"
           title="Data and Storage"
-          onPress={() => Alert.alert('Data and Storage', 'Sample media lives inside the app bundle.')}
+          onPress={() => showToast('All sample media is bundled locally in this demo.')}
         />
         <RowDivider inset={56} />
         <SettingsRow
@@ -141,7 +157,7 @@ export default function SettingsScreen() {
           icon="help-circle-outline"
           iconColor="#3390EC"
           title="Ask a Question"
-          onPress={() => Alert.alert('Support', 'This is a student project — no live support channel.')}
+          onPress={() => showToast('Support is not available in this offline demo.')}
         />
         <RowDivider inset={56} />
         <SettingsRow
@@ -149,7 +165,7 @@ export default function SettingsScreen() {
           iconColor="#707579"
           title="Telegram FAQ"
           value="v1.0"
-          onPress={() => Alert.alert('Telegram Clone', 'A local recreation of Telegram for Android.')}
+          onPress={() => showToast('Telegram Clone v1.0 — built with Expo.')}
         />
         <RowDivider />
 
@@ -163,56 +179,20 @@ export default function SettingsScreen() {
           />
         </View>
 
-        <View style={{ alignItems: 'center', paddingTop: 22 }}>
-          <Txt size={12.5} color={theme.colors.textTertiary}>
-            Telegram Clone 1.0 · Expo SDK 58
-          </Txt>
-          <Txt size={12} color={theme.colors.textTertiary} style={{ marginTop: 3 }}>
-            Fictional data · built for a coursework demo
-          </Txt>
-        </View>
+        <Txt size={12.5} color={theme.colors.textTertiary} style={{ textAlign: 'center', marginTop: 22 }}>
+          Telegram Clone 1.0 · Expo SDK 58
+        </Txt>
       </ScrollView>
 
-      <Modal
+      <ConfirmDialog
         visible={confirmOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setConfirmOpen(false)}
-        statusBarTranslucent
-      >
-        <View style={styles.modalRoot}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setConfirmOpen(false)}>
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.overlay }]} />
-          </Pressable>
-          <View style={[styles.dialog, { backgroundColor: theme.colors.bar }]}>
-            <Txt size={18} weight="600">
-              Sign out?
-            </Txt>
-            <Txt size={14} color={theme.colors.textSecondary} style={{ marginTop: 8, lineHeight: 20 }}>
-              You will return to the welcome screen. Local demo data and appearance settings stay on
-              the device.
-            </Txt>
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 20 }}>
-              <Pressable
-                onPress={() => setConfirmOpen(false)}
-                style={({ pressed }) => [styles.dialogButton, pressed ? { opacity: 0.6 } : null]}
-              >
-                <Txt size={15} weight="600" color={theme.colors.textSecondary}>
-                  Cancel
-                </Txt>
-              </Pressable>
-              <Pressable
-                onPress={doSignOut}
-                style={({ pressed }) => [styles.dialogButton, pressed ? { opacity: 0.6 } : null]}
-              >
-                <Txt size={15} weight="600" color={theme.colors.danger}>
-                  Sign Out
-                </Txt>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </Modal>
+        title="Sign out?"
+        message="You will return to the welcome screen. Local demo data and appearance settings stay on the device."
+        confirmLabel="Sign Out"
+        destructive
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={doSignOut}
+      />
     </Screen>
   );
 }
@@ -223,17 +203,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
-  },
-  modalRoot: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 },
-  dialog: {
-    width: '100%',
-    maxWidth: 360,
-    borderRadius: 14,
-    padding: 20,
-  },
-  dialogButton: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    marginLeft: 6,
   },
 });

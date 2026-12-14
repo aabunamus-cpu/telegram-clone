@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/store/AppStore';
+import { useHover } from '@/hooks/useHover';
 import type { Contact } from '@/types';
 import { Avatar } from './Avatar';
 import { Txt } from './Txt';
@@ -23,13 +24,17 @@ export function ContactRow({
   showOnline = true,
 }: ContactRowProps) {
   const theme = useTheme();
+  const { hovered, onHoverIn, onHoverOut } = useHover();
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
+      onHoverIn={onHoverIn}
+      onHoverOut={onHoverOut}
       android_ripple={{ color: theme.colors.surfacePressed }}
       style={({ pressed }) => [
         styles.row,
+        hovered && onPress ? { backgroundColor: theme.colors.surfaceHover } : null,
         pressed && onPress ? { backgroundColor: theme.colors.surfacePressed } : null,
       ]}
     >

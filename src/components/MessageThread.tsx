@@ -13,7 +13,9 @@ interface MessageThreadProps {
   isGroup?: boolean;
   group?: Group;
   onImagePress?: (message: Message) => void;
+  onVideoPress?: (message: Message) => void;
   onFilePress?: (message: Message) => void;
+  onMessageLongPress?: (message: Message) => void;
   emptyTitle?: string;
   emptySubtitle?: string;
 }
@@ -24,7 +26,9 @@ export function MessageThread({
   isGroup,
   group,
   onImagePress,
+  onVideoPress,
   onFilePress,
+  onMessageLongPress,
   emptyTitle = 'No messages yet',
   emptySubtitle,
 }: MessageThreadProps) {
@@ -50,6 +54,7 @@ export function MessageThread({
       keyboardShouldPersistTaps="handled"
       onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
     >
+      <View style={styles.column}>
       {messages.length === 0 ? (
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <EmptyState icon="chatbubble-ellipses-outline" title={emptyTitle} subtitle={emptySubtitle} />
@@ -115,16 +120,27 @@ export function MessageThread({
               onImagePress={
                 message.image && onImagePress ? () => onImagePress(message) : undefined
               }
+              onVideoPress={
+                message.video && onVideoPress ? () => onVideoPress(message) : undefined
+              }
               onFilePress={message.file && onFilePress ? () => onFilePress(message) : undefined}
+              onLongPress={onMessageLongPress ? () => onMessageLongPress(message) : undefined}
             />
           </React.Fragment>
         );
       })}
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  column: {
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+    flexGrow: 1,
+  },
   datePill: {
     alignSelf: 'center',
     borderRadius: 10,

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/store/AppStore';
 import type { ChannelPost } from '@/types';
 import { Icon, Txt } from './Txt';
@@ -7,13 +7,31 @@ import { Icon, Txt } from './Txt';
 interface ChannelPostCardProps {
   post: ChannelPost;
   onToggleReaction: (emoji: string) => void;
+  /** Long-press (mobile) or right-click (web) opens the post actions menu. */
+  onLongPress?: () => void;
 }
 
-export function ChannelPostCard({ post, onToggleReaction }: ChannelPostCardProps) {
+export function ChannelPostCard({ post, onToggleReaction, onLongPress }: ChannelPostCardProps) {
   const theme = useTheme();
+  const cardRef = useRef<React.ComponentRef<typeof Pressable>>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !onLongPress) return;
+    const node = cardRef.current as unknown as HTMLElement | null;
+    if (!node?.addEventListener) return;
+    const handler = (event: Event) => {
+      event.preventDefault();
+      onLongPress();
+    };
+    node.addEventListener('contextmenu', handler);
+    return () => node.removeEventListener('contextmenu', handler);
+  }, [onLongPress]);
 
   return (
-    <View
+    <Pressable
+      ref={cardRef}
+      onLongPress={onLongPress}
+      delayLongPress={320}
       style={[
         styles.card,
         {
@@ -78,7 +96,7 @@ export function ChannelPostCard({ post, onToggleReaction }: ChannelPostCardProps
           {post.date} · {post.time}
         </Txt>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

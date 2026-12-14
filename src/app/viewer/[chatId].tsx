@@ -6,18 +6,27 @@ import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { Icon, Txt } from '@/components/Txt';
 import { useApp } from '@/store/AppStore';
-import { firstParam } from '@/utils/chat';
+import { firstParam, mediaForChat } from '@/utils/chat';
 
 export default function MediaViewerScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ index?: string }>();
+  const params = useLocalSearchParams<{ chatId?: string; index?: string }>();
   const { state } = useApp();
-  const initial = Math.max(0, Math.min(state.media.length - 1, Number(firstParam(params.index) || 0)));
+  const chatId = firstParam(params.chatId);
+  const photos = mediaForChat(
+    state.media,
+    chatId,
+    state.contacts,
+    state.groups,
+    state.channels,
+    state.messages[chatId],
+  );
+  const total = photos.length;
+  const initial = total ? Math.max(0, Math.min(total - 1, Number(firstParam(params.index) || 0))) : 0;
   const [index, setIndex] = useState(initial);
 
-  const item = state.media[index] ?? state.media[0];
-  const total = state.media.length;
+  const item = photos[index] ?? photos[0];
 
   const panResponder = useMemo(
     () =>
@@ -54,6 +63,28 @@ export default function MediaViewerScreen() {
       </Pressable>
     );
   };
+
+  if (!item) {
+    return (
+      <Screen bg="#000000" statusBarStyle="light">
+        <View style={styles.header}>
+          <IconButton
+            name="close"
+            size={26}
+            color="#FFFFFF"
+            onPress={() => router.back()}
+            accessibilityLabel="Close viewer"
+          />
+        </View>
+        <View style={styles.stage}>
+          <Icon name="images-outline" size={44} color="rgba(255,255,255,0.5)" />
+          <Txt size={15} color="rgba(255,255,255,0.8)" style={{ marginTop: 10 }}>
+            No media in this chat yet
+          </Txt>
+        </View>
+      </Screen>
+    );
+  }
 
   return (
     <Screen bg="#000000" statusBarStyle="light">
