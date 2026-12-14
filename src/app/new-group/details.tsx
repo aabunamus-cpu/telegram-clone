@@ -18,6 +18,7 @@ import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { Icon, Txt } from '@/components/Txt';
 import { PHOTOS } from '@/data/seed';
+import { useGoBack } from '@/hooks/useGoBack';
 import { useApp, useTheme } from '@/store/AppStore';
 import { pickProfileImage } from '@/utils/attachments';
 
@@ -36,6 +37,7 @@ export default function NewGroupDetailsScreen() {
   const { state, setDraftName, resetDraft, createGroup, markRead, showToast } = useApp();
   const [photo, setPhoto] = useState<ImageSourcePropType | undefined>(undefined);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const goBack = useGoBack('/new-group/members');
 
   const selected = state.contacts.filter((c) => state.draftMemberIds.includes(c.id));
   const canCreate = selected.length > 0;
@@ -68,7 +70,7 @@ export default function NewGroupDetailsScreen() {
         center
         title="New Group"
         subtitle={`${selected.length} of ${state.contacts.length} selected`}
-        left={<IconButton name="arrow-back" onPress={() => router.back()} />}
+        left={<IconButton name="arrow-back" onPress={goBack} accessibilityLabel="Back" />}
         right={
           <View style={{ paddingRight: 10 }}>
             <Pressable
@@ -271,7 +273,7 @@ export default function NewGroupDetailsScreen() {
           </View>
 
           <Pressable
-            onPress={() => router.back()}
+            onPress={goBack}
             android_ripple={{ color: theme.colors.surfacePressed }}
             style={({ pressed }) => [
               {

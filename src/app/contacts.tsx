@@ -8,6 +8,7 @@ import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { SearchInput } from '@/components/SearchBar';
 import { Txt } from '@/components/Txt';
+import { useGoBack } from '@/hooks/useGoBack';
 import { useApp, useTheme } from '@/store/AppStore';
 import type { Contact } from '@/types';
 
@@ -17,6 +18,7 @@ export default function ContactsScreen() {
   const insets = useSafeAreaInsets();
   const { state, ensurePrivateChat } = useApp();
   const [query, setQuery] = useState('');
+  const goBack = useGoBack('/chats');
 
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -41,8 +43,8 @@ export default function ContactsScreen() {
       <AppHeader
         center
         title="Contacts"
-        left={<IconButton name="arrow-back" onPress={() => router.back()} />}
-        right={<IconButton name="search" onPress={() => router.push('/search')} />}
+        left={<IconButton name="arrow-back" onPress={goBack} accessibilityLabel="Back" />}
+        right={<IconButton name="search" onPress={() => router.push('/search')} accessibilityLabel="Search" />}
       />
       <View style={{ width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 12, paddingTop: 8, paddingBottom: 4 }}>
         <SearchInput value={query} onChangeText={setQuery} placeholder="Search contacts" />

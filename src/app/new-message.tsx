@@ -8,6 +8,7 @@ import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { SearchInput } from '@/components/SearchBar';
 import { Icon, Txt } from '@/components/Txt';
+import { useGoBack } from '@/hooks/useGoBack';
 import { useHover } from '@/hooks/useHover';
 import { useApp, useTheme } from '@/store/AppStore';
 import type { Contact } from '@/types';
@@ -18,6 +19,7 @@ export default function NewMessageScreen() {
   const insets = useSafeAreaInsets();
   const { state, ensurePrivateChat } = useApp();
   const [query, setQuery] = useState('');
+  const goBack = useGoBack('/chats');
 
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -35,11 +37,6 @@ export default function NewMessageScreen() {
   const openChat = (contactId: string) => {
     ensurePrivateChat(contactId);
     router.replace(`/chat/${contactId}`);
-  };
-
-  const goBack = () => {
-    if (router.canGoBack()) router.back();
-    else router.replace('/chats');
   };
 
   return (

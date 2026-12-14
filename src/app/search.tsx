@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,16 +5,17 @@ import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { SearchInput } from '@/components/SearchBar';
 import { SearchResults } from '@/components/SearchResults';
+import { useGoBack } from '@/hooks/useGoBack';
 
 export default function GlobalSearchScreen() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
+  const goBack = useGoBack('/chats');
 
   return (
     <Screen>
       <View style={styles.header}>
-        <IconButton name="arrow-back" onPress={() => router.back()} accessibilityLabel="Back" />
+        <IconButton name="arrow-back" onPress={goBack} accessibilityLabel="Back" />
         <SearchInput
           value={query}
           onChangeText={setQuery}
